@@ -655,6 +655,10 @@
       .day:has(.dh input:checked) .slot {
         opacity: 0.5;
       }
+      .lk a.off {
+        pointer-events: none;
+        cursor: default;
+      }
       .sh {
         display: flex;
         justify-content: space-between;
@@ -2837,6 +2841,9 @@
           h += `<p class="rh">References for this week</p><div class="lk">${W[w][2].map(link).join("")}</div></div></details>`;
         }
         $("#month").innerHTML = h;
+        document
+          .querySelectorAll("#month .day, #month .blk")
+          .forEach(lockLinks);
         progress();
         const tb = $("#tabs"),
           btn = tb.querySelector('[aria-selected="true"]');
@@ -2844,6 +2851,32 @@
           tb.scrollLeft =
             btn.offsetLeft - (tb.clientWidth - btn.offsetWidth) / 2;
       }
+      /* A ticked day or weekend block locks its own resource links */
+      function lockLinks(box) {
+        const c = box.querySelector(".dh input, .bh input"),
+          off = !!(c && c.checked);
+        box.querySelectorAll(".lk a").forEach((a) => {
+          a.classList.toggle("off", off);
+          if (off) {
+            a.setAttribute("aria-disabled", "true");
+            a.setAttribute("tabindex", "-1");
+          } else {
+            a.removeAttribute("aria-disabled");
+            a.removeAttribute("tabindex");
+          }
+        });
+      }
+      document.addEventListener(
+        "click",
+        (e) => {
+          const a = e.target.closest && e.target.closest("a.off");
+          if (a) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        },
+        true,
+      );
       function progress() {
         const p = Math.round((cnt(0, NW) / (NW * PER)) * 100);
         $("#pct").textContent = p + "%";
@@ -2889,6 +2922,8 @@
         if (e.target.checked) st.done[k] = 1;
         else delete st.done[k];
         save();
+        const box = e.target.closest(".day, .blk");
+        if (box) lockLinks(box);
         const w = +k.split(".")[0],
           n = cnt(w, w + 1),
           el = document.querySelector(`[data-wc="${w}"]`);
