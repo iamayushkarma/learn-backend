@@ -1,0 +1,30 @@
+The track-prep project and its zip are ready, and there's nothing for you to send me. Everything you need to do yourself is in the README:
+
+Zip: C:\Users\Dev-ESA\Desktop\AyushKarmasWorkspace\track-prep.zip (108 KB, 16 files, no node_modules and no secrets)
+Unzipped project: C:\Users\Dev-ESA\Desktop\AyushKarmasWorkspace\track-prep\
+What you get
+
+Two pages in one site: the DSA tracker at / and the System Design roadmap at /system-design. A DSA | System Design switch in the top bar takes you between them.
+Synced progress on both pages:
+Every change is saved on the device straight away and sent to MongoDB about a second later.
+If you're offline, changes wait and go out when the connection is back.
+If two devices save at the same time, both edits are kept, as long as they're to different problems.
+Sync status in the top bar: green dot for Synced, blue for Saving, orange for Offline, red for Wrong key. Tap it to change or forget the key on that device.
+Protected by your key: every API call must carry your TRACKER_KEY, or it's refused.
+Your steps (all in README.md)
+
+Atlas: create a database user, allow access from anywhere (0.0.0.0/0), and copy the connection string.
+GitHub: unzip, then push to a new private repo. The git commands are in the README.
+Vercel: import the repo with preset Other, add MONGODB_URI and TRACKER_KEY, and deploy.
+Each device: open the link and enter your key once.
+Move your DSA progress: in the old HTML file, click Back up progress. Then in the new site, click Restore backup and choose that file.
+Testing
+
+API: 9 unit tests pass (npm test), including the wrong key, roadmap keys with dots, and conflicting saves.
+Sync between devices: 26 end-to-end checks pass, with separate browser profiles acting as phone and PC. They covered:
+The first save going online, and a second device getting exactly the same progress.
+A real conflict, where both edits survived.
+A roadmap tick on one device showing on the other.
+Wrong-key and no-key handling.
+Not tested yet: these checks ran the real API code against an in-memory stand-in for MongoDB, because I have no access to your database. The first test against real Atlas and Vercel will be your first deploy. If the status shows "Sync error", the README's troubleshooting table says where to look.
+One tip: do step 5 (Restore backup) on the new site before ticking anything new there. That way your real progress becomes the online copy from the start.
